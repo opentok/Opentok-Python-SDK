@@ -2025,6 +2025,7 @@ class Client(object):
             List 'streams' Optional: A list of stream IDs for the OpenTok streams you want to include in the WebSocket audio. If you omit this property, all streams in the session will be included.
             Dictionary 'headers' Optional: An object of key-value pairs of headers to be sent to your WebSocket server with each message, with a maximum length of 512 bytes.
             Boolean 'bidirectional' Optional: If true, enables bidirectional audio streaming over the WebSocket connection.
+            String 'subscriptionMode' Optional: The subscription mode for the WebSocket connection. Possible values are 'selected', 'all', and 'none'.
             Dictionary 'audio_transport' Optional: Configuration for audio transport format.
                 String 'transport': The transport type ('binary' or 'json').
                 String 'encoding' Optional: The encoding type (required for 'json' transport, e.g. 'base64').
@@ -2091,6 +2092,13 @@ class Client(object):
         if "bidirectional" in options:
             if not isinstance(options["bidirectional"], bool):
                 raise InvalidWebSocketOptionsError("'bidirectional' must be a boolean if provided.")
+
+        if "subscriptionMode" in options:
+            valid_subscription_modes = ("selected", "all", "none")
+            if options["subscriptionMode"] not in valid_subscription_modes:
+                raise InvalidWebSocketOptionsError(
+                    f"'subscriptionMode' must be one of {valid_subscription_modes}."
+                )
 
         if "audio_transport" in options:
             audio_transport = options["audio_transport"]
