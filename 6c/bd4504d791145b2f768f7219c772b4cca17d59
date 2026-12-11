@@ -1,0 +1,22 @@
+tests/test_audio_connector.py
+  s_8d4c25c641599c::t_4445bcd1c278de 311-363
+  s_8d4c25c641599c::t_65da39eb046e33 5
+opentok/websocket_audio_connection.py
+  s_8d4c25c641599c::t_c614590412c326 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "6cbd4504d791145b2f768f7219c772b4cca17d59",
+  "prompts": {},
+  "sessions": {
+    "s_8d4c25c641599c": {
+      "agent_id": {
+        "tool": "kiro",
+        "id": "sess_d3a1d315-5562-4451-b2c5-491bd1f40e52",
+        "model": "auto"
+      },
+      "human_author": "Toni Padilla <toni.padilla@vonage.com>"
+    }
+  }
+}
