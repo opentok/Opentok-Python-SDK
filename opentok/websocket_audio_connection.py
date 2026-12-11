@@ -8,6 +8,7 @@ class WebSocketAudioConnection:
         self.id = kwargs.get("id")
         self.connectionId = kwargs.get("connectionId")
         self.bidirectional = kwargs.get("bidirectional")
+        self.subscriptionMode = kwargs.get("subscriptionMode")
 
     def json(self):
         """Returns a JSON representation of the WebSocket audio connection information."""

@@ -2,6 +2,7 @@ import unittest
 import textwrap
 import httpretty
 import json
+import pytest
 from sure import expect
 
 from six import u, PY2, PY3
@@ -307,3 +308,56 @@ class OpenTokAudioConnectorLiteTest(unittest.TestCase):
         with self.assertRaises(InvalidWebSocketOptionsError) as context:
             self.opentok.connect_audio_to_websocket(self.session_id, self.token, websocket_options)
         self.assertTrue("'transport' must be one of" in str(context.exception))
+
+
+@pytest.mark.parametrize("subscription_mode", ["selected", "all", "none"])
+@httpretty.activate
+def test_connect_audio_to_websocket_with_subscription_mode(subscription_mode):
+    api_key = u("123456")
+    opentok = Client(api_key, u("1234567890abcdef1234567890abcdef1234567890"))
+    session_id = u("2_MX4xMDBfjE0Mzc2NzY1NDgwMTJ-TjMzfn4")
+    token = u("1234-5678-9012")
+
+    httpretty.register_uri(
+        httpretty.POST,
+        u(f"https://api.opentok.com/v2/project/{api_key}/connect"),
+        body=u(
+            "{\"id\": \"b0a5a8c7-dc38-459f-a48d-a7f2008da853\", "
+            "\"connectionId\": \"e9f8c166-6c67-440d-994a-04fb6dfed007\"}"
+        ),
+        status=200,
+        content_type=u("application/json"),
+    )
+
+    websocket_audio_connection = opentok.connect_audio_to_websocket(
+        session_id,
+        token,
+        {
+            "uri": "wss://service.com/ws-endpoint",
+            "subscriptionMode": subscription_mode,
+        },
+    )
+
+    if PY2:
+        body = json.loads(httpretty.last_request().body)
+    if PY3:
+        body = json.loads(httpretty.last_request().body.decode("utf-8"))
+
+    expect(body["websocket"]["subscriptionMode"]).to(equal(subscription_mode))
+    expect(websocket_audio_connection).to(be_a(WebSocketAudioConnection))
+
+
+@pytest.mark.parametrize("subscription_mode", ["invalid", "selecteds", None, 1])
+def test_connect_audio_to_websocket_with_invalid_subscription_mode(subscription_mode):
+    opentok = Client(u("123456"), u("1234567890abcdef1234567890abcdef1234567890"))
+    websocket_options = {
+        "uri": "wss://service.com/ws-endpoint",
+        "subscriptionMode": subscription_mode,
+    }
+
+    with pytest.raises(InvalidWebSocketOptionsError, match="subscriptionMode"):
+        opentok.connect_audio_to_websocket(
+            u("2_MX4xMDBfjE0Mzc2NzY1NDgwMTJ-TjMzfn4"),
+            u("1234-5678-9012"),
+            websocket_options,
+        )
